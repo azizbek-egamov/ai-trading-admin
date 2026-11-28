@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, ZoomIn, ZoomOut, RotateCw } from 'lucide-react';
+import { getMediaBaseUrl } from '../services/api';
 
 interface ReceiptViewerProps {
   imageUrl: string | null;
@@ -14,7 +15,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({ imageUrl, title, o
   if (!imageUrl) return null;
 
   const normalized = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;
-  const fullUrl = imageUrl.startsWith('http') ? imageUrl : `http://127.0.0.1:8000${normalized}`;
+  const fullUrl = imageUrl.startsWith('http') ? imageUrl : `${getMediaBaseUrl()}${normalized}`;
 
   return (
     <div

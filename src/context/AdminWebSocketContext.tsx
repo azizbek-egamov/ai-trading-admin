@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { useAdminAuth } from './AdminAuthContext';
-import { api } from '../services/api';
+import { api, getWsUrl } from '../services/api';
 
 interface WebSocketAlert {
   title: string;
@@ -73,7 +73,7 @@ export const AdminWebSocketProvider: React.FC<{ children: ReactNode }> = ({ chil
     let isUnmounted = false;
 
     const connect = () => {
-      const wsUrl = `ws://127.0.0.1:8000/ws/trading/?token=${token}`;
+      const wsUrl = getWsUrl(token);
       ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
