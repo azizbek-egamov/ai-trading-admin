@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { useModalAnimation } from '../hooks/useModalAnimation';
 import {
   Radio,
   Send,
@@ -13,7 +14,8 @@ import {
   ExternalLink,
   RefreshCw,
   Sparkles,
-  Info
+  Info,
+  X
 } from 'lucide-react';
 
 interface TradingSignal {
@@ -126,7 +128,7 @@ export const SignalsPage: React.FC = () => {
         take_profit_3: form.take_profit_3 ? parseFloat(form.take_profit_3) : null,
       };
 
-      const res = await api.post('/signals/', payload);
+      await api.post('/signals/', payload);
       showNotification('success', 'Yangi signal muvaffaqiyatli yaratildi va Telegramga yuborildi!');
       setModalOpen(false);
       setForm({
@@ -205,7 +207,7 @@ export const SignalsPage: React.FC = () => {
       {/* Notification Toast */}
       {notification && (
         <div
-          className={`fixed top-20 right-6 z-50 flex items-center gap-2 rounded-2xl p-4 shadow-xl text-xs font-bold text-white transition animate-fade-in ${
+          className={`fixed top-24 right-6 z-50 flex items-center gap-2 rounded-2xl p-4 shadow-2xl text-xs font-bold text-white transition animate-fade-in ${
             notification.type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'
           }`}
         >
@@ -219,17 +221,17 @@ export const SignalsPage: React.FC = () => {
       )}
 
       {/* Header with Title and Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/10 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 border border-sky-200 shadow-2xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-inner">
               <Radio className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight font-['Unbounded',sans-serif]">
                 Signallar Boshqaruvi & Telegram Integratsiyasi
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#7e95b7] font-mono">
                 Admin paneldan bitta bosishda Telegram kanalga signal va tahlil uzatish
               </p>
             </div>
@@ -240,7 +242,7 @@ export const SignalsPage: React.FC = () => {
           <button
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#080d1a] px-3.5 py-2.5 text-xs font-bold text-[#d6e3f8] hover:text-white hover:bg-white/5 shadow-inner transition cursor-pointer"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Yangilash</span>
@@ -248,7 +250,7 @@ export const SignalsPage: React.FC = () => {
 
           <button
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 px-4 py-2.5 text-xs font-black text-white hover:from-sky-500 hover:to-blue-600 shadow-md shadow-sky-600/20 transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/25 transition cursor-pointer transform hover:-translate-y-0.5"
           >
             <Plus className="h-4 w-4" />
             <span>Yangi Signal Berish</span>
@@ -259,49 +261,49 @@ export const SignalsPage: React.FC = () => {
       {/* Stats Metric Cards */}
       {stats && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
+          <div className="rounded-2xl border border-white/10 bg-[#0c1427]/85 backdrop-blur-xl p-4 shadow-2xl">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#7e95b7] block mb-1 font-mono">
               Jami Signallar:
             </span>
-            <div className="text-2xl font-black font-mono text-slate-900">
+            <div className="text-2xl font-black font-mono text-white">
               {stats.total_signals} ta
             </div>
-            <span className="text-[10px] text-slate-500 mt-1 block">Tizimda e'lon qilingan</span>
+            <span className="text-[10px] text-[#8fa2c6] mt-1 block">Tizimda e'lon qilingan</span>
           </div>
 
-          <div className="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 shadow-2xs">
+          <div className="rounded-2xl border border-cyan-500/30 bg-cyan-950/20 backdrop-blur-xl p-4 shadow-2xl">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-sky-800">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300 font-mono">
                 Faol Signallar:
               </span>
-              <span className="flex h-2 w-2 rounded-full bg-sky-500 animate-ping" />
+              <span className="flex h-2 w-2 rounded-full bg-cyan-400 animate-ping" />
             </div>
-            <div className="text-2xl font-black font-mono text-sky-700">
+            <div className="text-2xl font-black font-mono text-cyan-300">
               {stats.active_signals} ta
             </div>
-            <span className="text-[10px] text-sky-600 mt-1 block font-medium">Bozorda ochiq</span>
+            <span className="text-[10px] text-cyan-400 mt-1 block font-medium">Bozorda ochiq</span>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-2xs">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 block mb-1">
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 backdrop-blur-xl p-4 shadow-2xl">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block mb-1 font-mono">
               Yutuq Ko‘rsatkichi (Winrate):
             </span>
-            <div className="text-2xl font-black font-mono text-emerald-700">
+            <div className="text-2xl font-black font-mono text-emerald-400">
               {stats.win_rate}%
             </div>
-            <span className="text-[10px] text-emerald-600 mt-1 block font-medium">
+            <span className="text-[10px] text-emerald-300 mt-1 block font-mono">
               {stats.wins} yutuq / {stats.losses} zarar
             </span>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 shadow-2xs">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block mb-1">
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 backdrop-blur-xl p-4 shadow-2xl">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block mb-1 font-mono">
               Jami Natija:
             </span>
-            <div className="text-2xl font-black font-mono text-amber-800">
+            <div className="text-2xl font-black font-mono text-amber-400">
               {stats.total_pips > 0 ? `+${stats.total_pips}` : stats.total_pips} Pips
             </div>
-            <span className="text-[10px] text-amber-700 mt-1 block font-medium">
+            <span className="text-[10px] text-[#cbd5e1] mt-1 block font-medium">
               Ishlangan sof punktlar
             </span>
           </div>
@@ -309,71 +311,71 @@ export const SignalsPage: React.FC = () => {
       )}
 
       {/* Signals List / Table */}
-      <div className="rounded-3xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-        <div className="border-b border-slate-200 bg-slate-50/70 px-6 py-4 flex items-center justify-between">
+      <div className="rounded-3xl border border-white/10 bg-[#0c1427]/85 backdrop-blur-xl shadow-2xl overflow-hidden">
+        <div className="border-b border-white/10 bg-[#080d1a] px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700">
+            <span className="text-xs font-bold uppercase tracking-wider text-white font-mono">
               Barcha Berilgan Signallar Ro‘yxati
             </span>
-            <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-black text-slate-700">
+            <span className="rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 text-[10px] font-bold font-mono">
               {signals.length}
             </span>
           </div>
-          <span className="text-[11px] font-medium text-slate-500">
-            Telegram kanal: <strong className="text-sky-700">@xorazmforex</strong>
+          <span className="text-[11px] font-medium text-[#7e95b7] font-mono">
+            Telegram kanal: <strong className="text-cyan-400">@xorazmforex</strong>
           </span>
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-xs font-bold text-slate-400">
+          <div className="p-12 text-center text-xs font-bold text-[#7e95b7] font-mono">
             Signallar yuklanmoqda...
           </div>
         ) : signals.length === 0 ? (
           <div className="p-12 text-center">
-            <Radio className="mx-auto h-10 w-10 text-slate-300 mb-3" />
-            <h4 className="text-sm font-bold text-slate-800">Hozircha signallar yo‘q</h4>
-            <p className="text-xs text-slate-500 mt-1">
+            <Radio className="mx-auto h-10 w-10 text-[#5d7396] mb-3" />
+            <h4 className="text-sm font-bold text-white">Hozircha signallar yo‘q</h4>
+            <p className="text-xs text-[#7e95b7] mt-1">
               "Yangi Signal Berish" tugmasini bosib birinchi signalni Telegramga jo‘nating!
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-white/5">
             {signals.map((sig) => {
               const isBuy = sig.action.includes('BUY');
               const statusColors: Record<string, string> = {
-                ACTIVE: 'bg-sky-50 text-sky-800 border-sky-200',
-                TP1_HIT: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-                TP2_HIT: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-                TP3_HIT: 'bg-teal-100 text-teal-900 border-teal-300',
-                SL_HIT: 'bg-rose-50 text-rose-800 border-rose-200',
-                CLOSED: 'bg-slate-100 text-slate-800 border-slate-200',
-                CANCELLED: 'bg-slate-100 text-slate-500 border-slate-200',
+                ACTIVE: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+                TP1_HIT: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                TP2_HIT: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+                TP3_HIT: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+                SL_HIT: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                CLOSED: 'bg-white/10 text-white border-white/10',
+                CANCELLED: 'bg-white/5 text-[#7e95b7] border-white/10',
               };
 
               return (
-                <div key={sig.id} className="p-5 sm:p-6 hover:bg-slate-50/80 transition">
+                <div key={sig.id} className="p-5 sm:p-6 hover:bg-white/[0.04] transition">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     
                     {/* Left: Pair, Action, Timing */}
                     <div className="space-y-2">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <strong className="text-base font-black text-slate-900 font-mono tracking-tight">
+                        <strong className="text-base font-black text-white font-mono tracking-tight">
                           {sig.pair}
                         </strong>
                         <span
                           className={`rounded-lg px-2.5 py-0.5 text-xs font-black uppercase font-mono border ${
                             isBuy
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                              : 'bg-rose-50 text-rose-700 border-rose-200'
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                              : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                           }`}
                         >
                           {sig.action} ({sig.timeframe})
                         </span>
-                        <span className={`rounded-lg px-2.5 py-0.5 text-[11px] font-black border ${statusColors[sig.status] || 'bg-slate-100'}`}>
+                        <span className={`rounded-lg px-2.5 py-0.5 text-[11px] font-bold font-mono border ${statusColors[sig.status] || 'bg-white/10 text-white'}`}>
                           {sig.status_display}
                         </span>
                         {sig.pips_result !== 0 && (
-                          <span className={`text-xs font-black font-mono ${sig.pips_result > 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                          <span className={`text-xs font-black font-mono ${sig.pips_result > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                             {sig.pips_result > 0 ? `+${sig.pips_result}` : sig.pips_result} pips
                           </span>
                         )}
@@ -381,32 +383,32 @@ export const SignalsPage: React.FC = () => {
 
                       {/* Prices Grid */}
                       <div className="flex items-center gap-4 text-xs font-mono flex-wrap">
-                        <span className="text-slate-600">
-                          Kirish (Entry): <strong className="text-slate-900">{sig.entry_price}</strong>
+                        <span className="text-[#8fa2c6]">
+                          Kirish (Entry): <strong className="text-white">{sig.entry_price}</strong>
                         </span>
-                        <span className="text-rose-600">
-                          SL: <strong className="text-rose-800">{sig.stop_loss}</strong>
+                        <span className="text-rose-400">
+                          SL: <strong className="text-rose-300">{sig.stop_loss}</strong>
                         </span>
-                        <span className="text-emerald-700">
+                        <span className="text-emerald-400">
                           TP1: <strong>{sig.take_profit_1}</strong>
                         </span>
                         {sig.take_profit_2 && (
-                          <span className="text-emerald-800">
+                          <span className="text-emerald-300">
                             TP2: <strong>{sig.take_profit_2}</strong>
                           </span>
                         )}
                         {sig.take_profit_3 && (
-                          <span className="text-teal-800">
+                          <span className="text-teal-300">
                             TP3: <strong>{sig.take_profit_3}</strong>
                           </span>
                         )}
-                        <span className="text-slate-500">
-                          R:R <strong>{sig.risk_reward}</strong>
+                        <span className="text-[#7e95b7]">
+                          R:R <strong className="text-white">{sig.risk_reward}</strong>
                         </span>
                       </div>
 
                       {sig.notes && (
-                        <p className="text-xs text-slate-600 italic bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 max-w-2xl">
+                        <p className="text-xs text-[#a3b8d8] italic bg-[#080d1a] p-2.5 rounded-xl border border-white/10 max-w-2xl font-mono">
                           "{sig.notes}"
                         </p>
                       )}
@@ -416,15 +418,15 @@ export const SignalsPage: React.FC = () => {
                     <div className="flex items-center gap-2 shrink-0 flex-wrap">
                       {/* Telegram status */}
                       {sig.is_sent_to_telegram ? (
-                        <span className="inline-flex items-center gap-1 rounded-xl bg-sky-50 border border-sky-200 px-3 py-1.5 text-[11px] font-bold text-sky-700">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-sky-600" />
+                        <span className="inline-flex items-center gap-1 rounded-xl bg-cyan-500/15 border border-cyan-500/30 px-3 py-1.5 text-[11px] font-bold text-cyan-300 font-mono">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400" />
                           <span>Telegramda e'lon qilingan</span>
                         </span>
                       ) : (
                         <button
                           onClick={() => handleSendToTelegram(sig.id)}
                           disabled={actionLoading}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3 py-1.5 text-[11px] font-black text-white hover:bg-sky-500 shadow-2xs transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-3 py-1.5 text-[11px] font-bold text-white hover:from-cyan-400 hover:to-blue-500 shadow-sm transition cursor-pointer"
                         >
                           <Send className="h-3.5 w-3.5" />
                           <span>Telegramga Yuborish</span>
@@ -438,16 +440,16 @@ export const SignalsPage: React.FC = () => {
                           setNewStatus('TP1_HIT');
                           setPipsInput(35);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-slate-50 shadow-2xs transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#080d1a] px-3 py-1.5 text-[11px] font-bold text-[#d6e3f8] hover:text-white hover:border-cyan-500/40 shadow-inner transition cursor-pointer"
                       >
-                        <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                        <Sparkles className="h-3.5 w-3.5 text-amber-400" />
                         <span>Natijani Yangilash</span>
                       </button>
 
                       {/* Delete button */}
                       <button
                         onClick={() => handleDelete(sig.id)}
-                        className="rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                        className="rounded-xl p-2 text-[#7e95b7] hover:bg-rose-500/15 hover:text-rose-400 transition cursor-pointer"
                         title="O'chirish"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -462,310 +464,405 @@ export const SignalsPage: React.FC = () => {
         )}
       </div>
 
-      {/* CREATE SIGNAL MODAL */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto animate-fade-in">
-          <div className="relative w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl my-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                  <Radio className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900">
-                    Yangi Savdo Signali Yaratish
-                  </h3>
-                  <span className="text-[11px] text-slate-500">
-                    Kanal: {form.telegram_channel}
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
-              >
-                <XCircle className="h-5 w-5" />
-              </button>
+      {/* CREATE SIGNAL MODAL BILAN SILLIQ ANIMATSIYA */}
+      <CreateSignalModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onCreated={() => {
+          setModalOpen(false);
+          loadData();
+        }}
+      />
+      {/* UPDATE STATUS MODAL BILAN SILLIQ ANIMATSIYA */}
+      <UpdateSignalStatusModal
+        signal={statusModalSignal}
+        onClose={() => setStatusModalSignal(null)}
+        onUpdated={() => {
+          setStatusModalSignal(null);
+          loadData();
+        }}
+      />
+
+    </div>
+  );
+};
+
+// ============================================================================
+// SILLIQ ANIMATSIYALI SIGNAL YARATISH MODALI
+// ============================================================================
+interface CreateSignalModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onCreated: () => void;
+}
+
+const CreateSignalModal: React.FC<CreateSignalModalProps> = ({ isOpen, onClose, onCreated }) => {
+  const { isRendered, triggerClose, backdropClasses, cardClasses } = useModalAnimation({
+    isOpen,
+    onClose,
+  });
+
+  const [form, setForm] = useState({
+    pair: 'XAUUSD',
+    action: 'BUY' as 'BUY' | 'SELL' | 'BUY_LIMIT' | 'SELL_LIMIT',
+    timeframe: 'H1',
+    entry_price: '',
+    stop_loss: '',
+    take_profit_1: '',
+    take_profit_2: '',
+    take_profit_3: '',
+    risk_reward: '1:3',
+    analysis_notes: '',
+    telegram_channel: '@xorazm_forex_signals',
+    post_to_telegram: true,
+  });
+  const [loading, setLoading] = useState(false);
+
+  if (!isRendered) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await api.post('/signals/admin/create/', form);
+      alert("Savdo signali muvaffaqiyatli yaratildi va Telegramga yuborildi!");
+      triggerClose();
+      onCreated();
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Signal yaratishda xatolik");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      onClick={(e) => { if (e.target === e.currentTarget) triggerClose(); }}
+      className={backdropClasses}
+    >
+      <div className={`${cardClasses} relative w-full max-w-xl rounded-3xl border border-white/10 bg-[#0c1427]/95 backdrop-blur-2xl p-5 sm:p-7 shadow-2xl my-auto max-h-[92vh] overflow-y-auto text-white`}>
+        <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <Radio className="h-5 w-5" />
             </div>
-
-            <form onSubmit={handleCreateSignal} className="space-y-4">
-              
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Valyuta Juftligi *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.pair}
-                    onChange={(e) => setForm({ ...form, pair: e.target.value.toUpperCase() })}
-                    placeholder="XAUUSD"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold uppercase text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Buyruq Turi *
-                  </label>
-                  <select
-                    value={form.action}
-                    onChange={(e) => setForm({ ...form, action: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                  >
-                    <option value="BUY">🟢 BUY</option>
-                    <option value="SELL">🔴 SELL</option>
-                    <option value="BUY_LIMIT">BUY LIMIT</option>
-                    <option value="SELL_LIMIT">SELL LIMIT</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Taymfreym
-                  </label>
-                  <select
-                    value={form.timeframe}
-                    onChange={(e) => setForm({ ...form, timeframe: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                  >
-                    <option value="M15">M15</option>
-                    <option value="H1">H1</option>
-                    <option value="H4">H4</option>
-                    <option value="D1">D1</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Prices: Entry, SL, TP1 */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Kirish (Entry) *
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    required
-                    value={form.entry_price}
-                    onChange={(e) => setForm({ ...form, entry_price: e.target.value })}
-                    placeholder="2715.50"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-rose-600 mb-1">
-                    Stop Loss (SL) *
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    required
-                    value={form.stop_loss}
-                    onChange={(e) => setForm({ ...form, stop_loss: e.target.value })}
-                    placeholder="2708.00"
-                    className="w-full rounded-xl border border-rose-200 px-3 py-2 text-xs font-mono font-bold text-rose-800 focus:border-rose-500 focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-emerald-700 mb-1">
-                    Take Profit 1 *
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    required
-                    value={form.take_profit_1}
-                    onChange={(e) => setForm({ ...form, take_profit_1: e.target.value })}
-                    placeholder="2728.00"
-                    className="w-full rounded-xl border border-emerald-200 px-3 py-2 text-xs font-mono font-bold text-emerald-800 focus:border-emerald-500 focus:outline-hidden"
-                  />
-                </div>
-              </div>
-
-              {/* TP2, TP3, Risk/Reward */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Take Profit 2
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={form.take_profit_2}
-                    onChange={(e) => setForm({ ...form, take_profit_2: e.target.value })}
-                    placeholder="2738.00"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Take Profit 3
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={form.take_profit_3}
-                    onChange={(e) => setForm({ ...form, take_profit_3: e.target.value })}
-                    placeholder="2750.00"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                    Risk / Reward
-                  </label>
-                  <input
-                    type="text"
-                    value={form.risk_reward}
-                    onChange={(e) => setForm({ ...form, risk_reward: e.target.value })}
-                    placeholder="1:2.5"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                  />
-                </div>
-              </div>
-
-              {/* Tahlil izohi */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                  Tahlil Izohi va Tavsiya
-                </label>
-                <textarea
-                  rows={2}
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  placeholder="Masalan: Likvidlik olindi, H1 dagi Fair Value Gap sinovidan so'ng kirildi..."
-                  className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-900 focus:border-sky-500 focus:outline-hidden"
-                />
-              </div>
-
-              {/* Auto send to TG checkbox */}
-              <div className="flex items-center gap-2 rounded-xl bg-sky-50 p-3 border border-sky-200">
-                <input
-                  type="checkbox"
-                  id="auto_send"
-                  checked={form.auto_send_telegram}
-                  onChange={(e) => setForm({ ...form, auto_send_telegram: e.target.checked })}
-                  className="h-4 w-4 rounded-md border-sky-300 text-sky-600 focus:ring-sky-500 cursor-pointer"
-                />
-                <label htmlFor="auto_send" className="text-xs font-bold text-sky-900 cursor-pointer">
-                  Kanalga darhol yuborish ({form.telegram_channel})
-                </label>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-                >
-                  Bekor qilish
-                </button>
-                <button
-                  type="submit"
-                  disabled={actionLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 px-5 py-2.5 text-xs font-black text-white hover:from-sky-500 hover:to-blue-600 shadow-md shadow-sky-600/20 transition cursor-pointer"
-                >
-                  <Send className="h-4 w-4" />
-                  <span>{actionLoading ? 'Yuborilmoqda...' : 'Signalni E\'lon Qilish'}</span>
-                </button>
-              </div>
-
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* UPDATE STATUS MODAL */}
-      {statusModalSignal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-              <h3 className="text-sm font-black text-slate-900">
-                Natijani Yangilash: {statusModalSignal.pair}
+            <div>
+              <h3 className="text-base font-black text-white font-['Unbounded',sans-serif]">
+                Yangi Savdo Signali Yaratish
               </h3>
-              <button
-                onClick={() => setStatusModalSignal(null)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <XCircle className="h-5 w-5" />
-              </button>
+              <span className="text-[11px] text-[#7e95b7] font-mono">
+                Kanal: {form.telegram_channel}
+              </span>
+            </div>
+          </div>
+          <button
+            onClick={triggerClose}
+            className="rounded-lg p-1.5 text-[#8fa2c6] hover:bg-white/10 hover:text-white cursor-pointer transition"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Valyuta Juftligi *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.pair}
+                onChange={(e) => setForm({ ...form, pair: e.target.value.toUpperCase() })}
+                placeholder="XAUUSD"
+                className="w-full rounded-xl border border-white/15 bg-[#080d1a] px-3 py-2 text-xs font-mono font-bold uppercase text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 shadow-inner"
+              />
             </div>
 
-            <form onSubmit={handleUpdateStatus} className="space-y-4">
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                  Yangi Holat
-                </label>
-                <select
-                  value={newStatus}
-                  onChange={(e) => setNewStatus(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-900 focus:outline-hidden"
-                >
-                  <option value="TP1_HIT">🎯 TP1 Urildi!</option>
-                  <option value="TP2_HIT">🎯🎯 TP2 Urildi!</option>
-                  <option value="TP3_HIT">🚀🚀 TP3 Barcha Maqsadlar Urildi!</option>
-                  <option value="SL_HIT">🛑 Stop Loss Urildi</option>
-                  <option value="CLOSED">💰 Foyda Bilan Yopildi</option>
-                  <option value="CANCELLED">⚠️ Bekor Qilindi</option>
-                </select>
-              </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Buyruq Turi *
+              </label>
+              <select
+                value={form.action}
+                onChange={(e) => setForm({ ...form, action: e.target.value as any })}
+                className="w-full rounded-xl border border-white/15 bg-[#080d1a] px-3 py-2 text-xs font-bold text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 shadow-inner"
+              >
+                <option value="BUY" className="bg-[#080d1a] text-white">🟢 BUY</option>
+                <option value="SELL" className="bg-[#080d1a] text-white">🔴 SELL</option>
+                <option value="BUY_LIMIT" className="bg-[#080d1a] text-white">BUY LIMIT</option>
+                <option value="SELL_LIMIT" className="bg-[#080d1a] text-white">SELL LIMIT</option>
+              </select>
+            </div>
 
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                  Ishlangan / Yo'qotilgan Punktlar (Pips)
-                </label>
-                <input
-                  type="number"
-                  value={pipsInput}
-                  onChange={(e) => setPipsInput(Number(e.target.value))}
-                  placeholder="35"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:outline-hidden"
-                />
-                <span className="text-[10px] text-slate-500 block mt-1">
-                  Masalan: +45 pip yoki -20 pip
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-xl bg-slate-50 p-3 border border-slate-200">
-                <input
-                  type="checkbox"
-                  id="post_tg"
-                  checked={postTgUpdate}
-                  onChange={(e) => setPostTgUpdate(e.target.checked)}
-                  className="h-4 w-4 rounded-md text-sky-600 cursor-pointer"
-                />
-                <label htmlFor="post_tg" className="text-xs font-bold text-slate-700 cursor-pointer">
-                  Telegram kanalga natijani xabar qilish
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setStatusModalSignal(null)}
-                  className="rounded-xl px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100"
-                >
-                  Bekor qilish
-                </button>
-                <button
-                  type="submit"
-                  disabled={actionLoading}
-                  className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-black text-white hover:bg-slate-800"
-                >
-                  {actionLoading ? 'Saqlanmoqda...' : 'Saqlash va E\'lon qilish'}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Timeframe
+              </label>
+              <select
+                value={form.timeframe}
+                onChange={(e) => setForm({ ...form, timeframe: e.target.value })}
+                className="w-full rounded-xl border border-white/15 bg-[#080d1a] px-3 py-2 text-xs font-bold text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 shadow-inner"
+              >
+                <option value="M15" className="bg-[#080d1a] text-white">M15</option>
+                <option value="M30" className="bg-[#080d1a] text-white">M30</option>
+                <option value="H1" className="bg-[#080d1a] text-white">H1 (Asosiy)</option>
+                <option value="H4" className="bg-[#080d1a] text-white">H4</option>
+                <option value="D1" className="bg-[#080d1a] text-white">D1</option>
+              </select>
+            </div>
           </div>
-        </div>
-      )}
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Kirish Narxi (Entry) *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.entry_price}
+                onChange={(e) => setForm({ ...form, entry_price: e.target.value })}
+                placeholder="2650.50"
+                className="w-full rounded-xl border border-white/15 bg-[#080d1a] px-3 py-2 text-xs font-mono font-bold text-white focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/30 shadow-inner"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Stop Loss (SL) *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.stop_loss}
+                onChange={(e) => setForm({ ...form, stop_loss: e.target.value })}
+                placeholder="2640.00"
+                className="w-full rounded-xl border border-rose-500/30 bg-[#080d1a] px-3 py-2 text-xs font-mono font-bold text-rose-300 focus:border-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-500/30 shadow-inner"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Take Profit 1 *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.take_profit_1}
+                onChange={(e) => setForm({ ...form, take_profit_1: e.target.value })}
+                placeholder="2660.00"
+                className="w-full rounded-xl border border-emerald-500/30 bg-[#080d1a] px-3 py-2 text-xs font-mono font-bold text-emerald-300 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 shadow-inner"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Take Profit 2
+              </label>
+              <input
+                type="text"
+                value={form.take_profit_2}
+                onChange={(e) => setForm({ ...form, take_profit_2: e.target.value })}
+                placeholder="2675.00"
+                className="w-full rounded-xl border border-emerald-500/30 bg-[#080d1a] px-3 py-2 text-xs font-mono font-bold text-emerald-300 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 shadow-inner"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+                Take Profit 3
+              </label>
+              <input
+                type="text"
+                value={form.take_profit_3}
+                onChange={(e) => setForm({ ...form, take_profit_3: e.target.value })}
+                placeholder="2700.00"
+                className="w-full rounded-xl border border-emerald-500/30 bg-[#080d1a] px-3 py-2 text-xs font-mono font-bold text-emerald-300 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 shadow-inner"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+              Qisqacha Tahlil / Izoh
+            </label>
+            <textarea
+              rows={2}
+              value={form.analysis_notes}
+              onChange={(e) => setForm({ ...form, analysis_notes: e.target.value })}
+              placeholder="Masalan: Likvidlik olindi, 4H blokdan qaytish kutilmoqda..."
+              className="w-full rounded-xl border border-white/15 bg-[#080d1a] p-3 text-xs text-white focus:border-cyan-500 focus:outline-none shadow-inner"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl bg-[#080d1a] p-3 border border-white/10 shadow-inner">
+            <input
+              type="checkbox"
+              id="tg_post"
+              checked={form.post_to_telegram}
+              onChange={(e) => setForm({ ...form, post_to_telegram: e.target.checked })}
+              className="h-4 w-4 rounded-md accent-cyan-500 cursor-pointer"
+            />
+            <label htmlFor="tg_post" className="text-xs font-bold text-cyan-300 cursor-pointer font-mono">
+              Telegram kanalga darhol e'lon qilish ({form.telegram_channel})
+            </label>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+            <button
+              type="button"
+              onClick={triggerClose}
+              className="rounded-xl px-4 py-2.5 text-xs font-bold text-[#8fa2c6] hover:text-white hover:bg-white/5 cursor-pointer"
+            >
+              Bekor qilish
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/25 transition cursor-pointer transform hover:-translate-y-0.5 disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" />
+              <span>{loading ? 'Yuborilmoqda...' : "Signalni E'lon Qilish"}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// SILLIQ ANIMATSIYALI SIGNAL STATUSINI YANGILASH MODALI
+// ============================================================================
+interface UpdateSignalStatusModalProps {
+  signal: TradingSignal | null;
+  onClose: () => void;
+  onUpdated: () => void;
+}
+
+const UpdateSignalStatusModal: React.FC<UpdateSignalStatusModalProps> = ({ signal, onClose, onUpdated }) => {
+  const { isRendered, triggerClose, backdropClasses, cardClasses } = useModalAnimation({
+    isOpen: Boolean(signal),
+    onClose,
+  });
+
+  const activeSignalRef = React.useRef(signal);
+  if (signal) activeSignalRef.current = signal;
+  const currentSignal = signal || activeSignalRef.current;
+
+  const [newStatus, setNewStatus] = useState<string>('TP1_HIT');
+  const [pipsInput, setPipsInput] = useState<number>(35);
+  const [postTgUpdate, setPostTgUpdate] = useState<boolean>(true);
+  const [loading, setLoading] = useState(false);
+
+  if (!isRendered || !currentSignal) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await api.post(`/signals/admin/${currentSignal.id}/update-status/`, {
+        status: newStatus,
+        pips_result: pipsInput,
+        post_to_telegram: postTgUpdate,
+      });
+      alert(`Signal natijasi muvaffaqiyatli saqlandi! (${newStatus})`);
+      triggerClose();
+      onUpdated();
+    } catch (err: any) {
+      alert(err.response?.data?.error || "Status yangilashda xatolik");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      onClick={(e) => { if (e.target === e.currentTarget) triggerClose(); }}
+      className={backdropClasses}
+    >
+      <div className={`${cardClasses} relative w-full max-w-md rounded-3xl border border-white/10 bg-[#0c1427]/95 backdrop-blur-2xl p-5 sm:p-7 shadow-2xl my-auto max-h-[92vh] overflow-y-auto text-white`}>
+        <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+          <h3 className="text-sm font-black text-white font-['Unbounded',sans-serif]">
+            Natijani Yangilash: {currentSignal.pair}
+          </h3>
+          <button
+            onClick={triggerClose}
+            className="text-[#8fa2c6] hover:text-white cursor-pointer transition p-1"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+              Yangi Holat
+            </label>
+            <select
+              value={newStatus}
+              onChange={(e) => setNewStatus(e.target.value)}
+              className="w-full rounded-xl border border-white/15 bg-[#080d1a] px-3 py-2 text-xs font-bold text-white focus:border-cyan-500 focus:outline-none"
+            >
+              <option value="TP1_HIT" className="bg-[#080d1a] text-white">🎯 TP1 Urildi!</option>
+              <option value="TP2_HIT" className="bg-[#080d1a] text-white">🎯🎯 TP2 Urildi!</option>
+              <option value="TP3_HIT" className="bg-[#080d1a] text-white">🚀🚀 TP3 Barcha Maqsadlar Urildi!</option>
+              <option value="SL_HIT" className="bg-[#080d1a] text-white">🛑 Stop Loss Urildi</option>
+              <option value="CLOSED" className="bg-[#080d1a] text-white">💰 Foyda Bilan Yopildi</option>
+              <option value="CANCELLED" className="bg-[#080d1a] text-white">⚠️ Bekor Qilindi</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase text-[#a3b8d8] mb-1 font-mono">
+              Ishlangan / Yo'qotilgan Punktlar (Pips)
+            </label>
+            <input
+              type="number"
+              value={pipsInput}
+              onChange={(e) => setPipsInput(Number(e.target.value))}
+              placeholder="35"
+              className="w-full rounded-xl border border-white/15 bg-[#080d1a] px-3 py-2 text-xs font-mono font-bold text-white focus:border-cyan-500 focus:outline-none shadow-inner"
+            />
+            <span className="text-[10px] text-[#7e95b7] block mt-1 font-mono">
+              Masalan: +45 pip yoki -20 pip
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl bg-[#080d1a] p-3 border border-white/10 shadow-inner">
+            <input
+              type="checkbox"
+              id="post_tg"
+              checked={postTgUpdate}
+              onChange={(e) => setPostTgUpdate(e.target.checked)}
+              className="h-4 w-4 rounded-md accent-cyan-500 cursor-pointer"
+            />
+            <label htmlFor="post_tg" className="text-xs font-bold text-cyan-300 cursor-pointer font-mono">
+              Telegram kanalga natijani xabar qilish
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={triggerClose}
+              className="rounded-xl px-4 py-2 text-xs font-bold text-[#8fa2c6] hover:text-white hover:bg-white/5 cursor-pointer"
+            >
+              Bekor qilish
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-cyan-950/40 hover:from-cyan-400 hover:to-blue-500 transition cursor-pointer disabled:opacity-50"
+            >
+              {loading ? 'Saqlanmoqda...' : "Saqlash va E'lon qilish"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };

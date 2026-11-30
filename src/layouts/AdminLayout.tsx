@@ -26,8 +26,14 @@ export const AdminLayout: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-amber-100 selection:text-amber-900">
-      
+    <div className="flex min-h-screen bg-[#060a16] text-[#eaf2ff] selection:bg-cyan-500/30 selection:text-white relative overflow-hidden">
+      {/* Ambient background glows */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl animate-pulse" />
+        <div className="absolute top-1/2 -right-32 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl" />
+        <div className="absolute -bottom-20 left-10 h-80 w-80 rounded-full bg-amber-500/5 blur-3xl" />
+      </div>
+
       {/* 1. Chap Tomon Sidebar */}
       <Sidebar
         mobileOpen={mobileSidebarOpen}
@@ -35,7 +41,7 @@ export const AdminLayout: React.FC = () => {
       />
 
       {/* 2. O'ng Tomon Asosiy Maydon */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex flex-1 flex-col min-w-0 relative z-10">
         
         {/* Topbar */}
         <Topbar

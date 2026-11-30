@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useAdminAuth } from '../context/AdminAuthContext';
 import { useAdminWebSocket } from '../context/AdminWebSocketContext';
 import { api } from '../services/api';
 import { P2PCardSetting } from '../types';
@@ -8,6 +7,7 @@ import {
   Coins,
   RefreshCw,
   CheckCircle2,
+  AlertTriangle,
   X
 } from 'lucide-react';
 
@@ -43,22 +43,22 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileSidebar, title }) =>
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 sm:px-6 lg:px-8 backdrop-blur-xl shadow-2xs">
+    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-white/10 bg-[#080d1a]/90 px-4 sm:px-6 lg:px-8 backdrop-blur-xl shadow-lg shadow-black/20">
       
       {/* Left side: Hamburger & Title */}
       <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 mr-2">
         <button
           onClick={onOpenMobileSidebar}
-          className="rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:text-slate-900 lg:hidden cursor-pointer shrink-0"
+          className="rounded-xl border border-white/10 bg-[#0c1427]/80 p-2 text-[#8fa2c6] hover:text-white hover:border-cyan-500/40 lg:hidden cursor-pointer shrink-0 transition"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-sm sm:text-lg lg:text-xl font-black tracking-tight text-slate-900 truncate">
+          <h1 className="text-sm sm:text-lg lg:text-xl font-black tracking-tight text-white truncate font-['Unbounded',sans-serif]">
             {title}
           </h1>
-          <span className="text-[11px] font-semibold text-slate-500 hidden sm:block truncate">
+          <span className="text-[11px] font-semibold text-[#7e95b7] hidden sm:block truncate font-mono">
             Xorazm Forex Professional Savdo & G‘azna Boshqaruvi
           </span>
         </div>
@@ -68,28 +68,28 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileSidebar, title }) =>
       <div className="flex items-center gap-3 sm:gap-4">
         
         {/* CBU Exchange Rate Widget */}
-        <div className="hidden md:flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs shadow-2xs">
-          <Coins className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+        <div className="hidden md:flex items-center gap-2 rounded-xl border border-white/10 bg-[#0c1427]/80 px-3 py-1.5 text-xs shadow-inner">
+          <Coins className="h-3.5 w-3.5 text-amber-400 shrink-0" />
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-medium">MB Kursi:</span>
-            <strong className="font-mono text-slate-900">
+            <span className="text-[#8fa2c6] font-medium">MB Kursi:</span>
+            <strong className="font-mono text-white">
               {card ? Number(card.exchange_rate_usd_uzs).toLocaleString() : '12,850'} UZS
             </strong>
           </div>
           <button
             onClick={handleSyncCBU}
             disabled={syncingCBU}
-            className="ml-1 text-slate-400 hover:text-amber-600 transition cursor-pointer"
+            className="ml-1 text-[#8fa2c6] hover:text-amber-400 transition cursor-pointer"
             title="Markaziy Bank kursi bilan yangilash"
           >
-            <RefreshCw className={`h-3 w-3 ${syncingCBU ? 'animate-spin text-amber-600' : ''}`} />
+            <RefreshCw className={`h-3 w-3 ${syncingCBU ? 'animate-spin text-amber-400' : ''}`} />
           </button>
         </div>
 
         {/* MT5 / WebSocket Live Status Pill */}
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold shadow-2xs">
-          <span className={`h-2 w-2 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-          <span className="hidden sm:inline text-slate-700">
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0c1427]/80 px-3 py-1.5 text-xs font-semibold shadow-inner">
+          <span className={`h-2 w-2 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400' : 'bg-amber-400'}`} />
+          <span className="hidden sm:inline text-[#d6e3f8] font-mono text-[11px]">
             {isConnected ? 'Jonli Aloqa (Live)' : 'Ulanmoqda...'}
           </span>
         </div>
@@ -98,25 +98,30 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenMobileSidebar, title }) =>
       {/* Global WebSocket Floating Alert */}
       {latestAlert && (
         <div className="fixed top-24 right-6 z-50 max-w-md animate-fade-in shadow-2xl">
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-white/95 p-4 backdrop-blur-xl shadow-lg">
-            <CheckCircle2 className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-2xl border border-cyan-500/30 bg-[#0e162c]/95 p-4 backdrop-blur-xl text-white shadow-2xl">
+            {latestAlert.type === 'PROFIT' ? (
+              <CheckCircle2 className="h-5 w-5 text-cyan-400 shrink-0 mt-0.5" />
+            ) : (
+              <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+            )}
             <div className="min-w-0 pr-2">
-              <strong className="block text-xs font-black text-slate-900 uppercase tracking-wider">
+              <strong className="block text-xs font-black text-white uppercase tracking-wider font-mono">
                 {latestAlert.title}
               </strong>
-              <p className="text-xs text-slate-600 mt-0.5 leading-snug">
+              <p className="text-xs text-[#8fa2c6] mt-0.5 leading-snug">
                 {latestAlert.message}
               </p>
             </div>
             <button
               onClick={clearAlert}
-              className="text-slate-400 hover:text-slate-700 transition shrink-0 cursor-pointer"
+              className="text-[#8fa2c6] hover:text-white transition shrink-0 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
       )}
+
     </header>
   );
 };
