@@ -203,12 +203,14 @@ export interface P2PCardSetting {
   card_number: string;
   card_holder: string;
   bank_name: string;
+  payment_type?: string;
   exchange_rate_usd_uzs: string;
   auto_sync_cbu: boolean;
   cbu_spread_uzs: string;
   last_cbu_sync?: string;
   is_active: boolean;
   updated_at: string;
+  methods?: P2PCardSetting[];
 }
 
 export interface TransactionLedger {
