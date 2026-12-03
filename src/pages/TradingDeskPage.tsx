@@ -16,7 +16,7 @@ export const TradingDeskPage: React.FC = () => {
   const [selectedPoolId, setSelectedPoolId] = useState<number>(1);
   const [pool, setPool] = useState<InvestmentPool | null>(null);
   const [sessions, setSessions] = useState<TradeSession[]>([]);
-  const [grossProfit, setGrossProfit] = useState<string>('70.00');
+  const [grossProfit, setGrossProfit] = useState<string>('50.00');
   const [traderType, setTraderType] = useState<'XF' | 'EXTERNAL'>('XF');
   const [notes, setNotes] = useState('');
   const [dealTicket, setDealTicket] = useState('');
@@ -35,9 +35,12 @@ export const TradingDeskPage: React.FC = () => {
         api.get('/invest/sessions/'),
         api.get('/invest/admin/mt5/info/'),
       ]);
-      const allPools: InvestmentPool[] = poolsRes.data;
+      const allPools: InvestmentPool[] = (poolsRes.data || []).filter((p: InvestmentPool) => p.status === 'ACTIVE');
       setPools(allPools);
       const activeP = allPools.find((p) => p.id === pid) || allPools[0] || null;
+      if (activeP && activeP.id !== pid) {
+        setSelectedPoolId(activeP.id);
+      }
       setPool(activeP);
       if (activeP) {
         setTraderType(activeP.pool_type === 'TRADER' ? 'EXTERNAL' : 'XF');
@@ -105,7 +108,11 @@ export const TradingDeskPage: React.FC = () => {
         deal_ticket: dealTicket.trim() || undefined,
       });
 
-      setSuccessMsg(`Savdo sessiyasi muvaffaqiyatli yakunlandi! Sessiya ID: ${res.data.session_id}. Yangi NAV: $${res.data.nav_after}. Barcha investorlarga daromad taqsimlandi!`);
+      const dists = Array.isArray(res.data.distributions) ? res.data.distributions : [];
+      const distText = dists.length > 0
+        ? ` (${dists.length} ta investorga taqsimlandi: ` + dists.map((d: any) => `${d.investor_name}: +$${d.net_share_usd}`).join(', ') + ')'
+        : '';
+      setSuccessMsg(`Savdo sessiyasi muvaffaqiyatli yakunlandi! Sessiya ID: ${res.data.session_id}. Yangi NAV: $${res.data.nav_after}.${distText}`);
       setNotes('');
       setDealTicket('');
       loadData();
@@ -167,7 +174,9 @@ export const TradingDeskPage: React.FC = () => {
                 >
                   {pools.map((p) => (
                     <option key={p.id} value={p.id} className="bg-[#080d1a] text-white">
-                      {p.name} ({p.trader_name}) — NAV: ${p.current_nav} | Equity: ${p.total_equity_usd} [{p.status}]
+                      {p.pool_type === 'MASTER'
+                        ? `${p.name} — NAV: $${p.current_nav} | G‘azna: $${p.total_equity_usd} (${p.total_investors_count} ta investor)`
+                        : `${p.name} (${p.trader_name}) — NAV: $${p.current_nav} | Equity: $${p.total_equity_usd} (${p.total_investors_count} ta investor)`}
                     </option>
                   ))}
                 </select>
@@ -306,13 +315,17 @@ export const TradingDeskPage: React.FC = () => {
               </div>
 
               <div className="flex justify-between items-center rounded-xl bg-[#080d1a] p-3 border border-white/10 text-xs shadow-inner">
-                <span className="text-[#8fa2c6]">Master Account Balansi:</span>
-                <strong className="text-white font-mono text-sm">${mt5Info?.balance || '10,000.00'}</strong>
+                <span className="text-[#8fa2c6]">G‘azna / Account Balansi:</span>
+                <strong className="text-white font-mono text-sm">
+                  ${mt5Info?.balance !== undefined ? Number(mt5Info.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (pool?.total_equity_usd || '0.00')}
+                </strong>
               </div>
 
               <div className="flex justify-between items-center rounded-xl bg-[#080d1a] p-3 border border-white/10 text-xs shadow-inner">
                 <span className="text-[#8fa2c6]">Joriy Equity:</span>
-                <strong className="text-emerald-400 font-mono text-sm">${mt5Info?.equity || '10,000.00'}</strong>
+                <strong className="text-emerald-400 font-mono text-sm">
+                  ${mt5Info?.equity !== undefined ? Number(mt5Info.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (pool?.total_equity_usd || '0.00')}
+                </strong>
               </div>
 
               <div className="flex justify-between items-center rounded-xl bg-[#080d1a] p-3 border border-white/10 text-xs shadow-inner">
@@ -347,7 +360,7 @@ export const TradingDeskPage: React.FC = () => {
               <tr>
                 <th className="py-4 px-6">Sessiya ID & Vaqt</th>
                 <th className="py-4 px-6">Yalpi Natija</th>
-                <th className="py-4 px-6">XF Ulushi (50%)</th>
+                <th className="py-4 px-6">XF Ulushi</th>
                 <th className="py-4 px-6">Investorlar Ulushi</th>
                 <th className="py-4 px-6">NAV O‘zgarishi</th>
                 <th className="py-4 px-6">HWM</th>

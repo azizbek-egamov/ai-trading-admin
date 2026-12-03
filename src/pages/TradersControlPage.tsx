@@ -200,6 +200,20 @@ export const TradersControlPage: React.FC = () => {
                   <span>Limit & Komissiya</span>
                 </button>
 
+                {pool.id !== 1 && Number(pool.total_units) <= 0 && (
+                  <button
+                    onClick={() => {
+                      if (window.confirm(`'${pool.name}' bo‘sh poolni butunlay o‘chirib tashlaysizmi?`)) {
+                        handleAction(pool.id, 'delete');
+                      }
+                    }}
+                    className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-[#8fa2c6] hover:text-rose-300 hover:border-rose-500/30 transition cursor-pointer shadow-inner"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    <span>O‘chirish</span>
+                  </button>
+                )}
+
                 {pool.id !== 1 && pool.status !== 'SUSPENDED' && (
                   <button
                     onClick={() => handleLiquidate(pool)}

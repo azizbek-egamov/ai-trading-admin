@@ -55,7 +55,8 @@ export const CurrencyPage: React.FC = () => {
     setErrorMsg(null);
     try {
       const res = await api.post('/billing/admin/card-details/sync-cbu/');
-      setSuccessMsg(`Markaziy Bank (CBU) rasmiy kursi muvaffaqiyatli barcha to‘lov usullariga yuklandi: ${res.data.exchange_rate_usd_uzs} UZS`);
+      const syncedRate = res.data.exchange_rate_usd_uzs || res.data.cbu_rate || '';
+      setSuccessMsg(`Markaziy Bank (CBU) rasmiy kursi muvaffaqiyatli barcha to‘lov usullariga yuklandi: ${syncedRate} UZS`);
       if (res.data.methods) {
         setMethods(res.data.methods);
       } else {
